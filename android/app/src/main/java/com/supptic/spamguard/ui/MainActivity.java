@@ -1,6 +1,6 @@
-package ui;
-
+package com.supptic.spamguard.ui;
 import android.os.Bundle;
+import com.supptic.spamguard.R;
 
 import androidx.activity.EdgeToEdge;
 import androidx.appcompat.app.AppCompatActivity;
