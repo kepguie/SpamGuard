@@ -1,3 +1,8 @@
+|MBOUKEM KEPGUIE VANIEL | IR|
+|------------|--------------|
+|SAM MAKOUA CONSTY| RC|
+
+
 # SpamGuard
 
 Application de détection de SMS frauduleux (Machine Learning + FastAPI + Android MVVM).
@@ -11,8 +16,10 @@ Application de détection de SMS frauduleux (Machine Learning + FastAPI + Androi
 
 | Modèle | Précision | Rappel | F1-score |
 | :--- | :---: | :---: | :---: |
-| Naive Bayes | 0.XXX | 0.XXX | 0.XXX |
-| Régression logistique | 0.XXX | 0.XXX | 0.XXX |
+| Naive Bayes | 0.993 | 0.913 | 0.951 |
+| Régression logistique | 0.939 | 0.933 | 0.936 |
+
+**Modèle retenu :** Naive Bayes (`exactitude` : 0.9874, `f1_spam` : 0.951).
 
 ## Questions de cours (Étape 1)
 
