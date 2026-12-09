@@ -1,23 +1,70 @@
-# Réponses - Partie Finale (MBOUKEM KEPGUIE VANIEL IR )
+# Réponses - Partie Finale (MBOUKEM KEPGUIE VANIEL | IR )
 
-## Partie A
+Serveur utilisé : `https://spamguard.sikapal.org`
 
-Réponse de /api/sante ouverte dans le navigateur (PC et téléphone) : {"statut":"ok"}
+---
+
+## Partie A - Explorer l'API
+
+### A.1 Réponse de `/api/sante`
+
+- Sur le PC (navigateur) : `{"statut":"ok"}`
+- Sur le téléphone (navigateur) : `{"statut":"ok"}`
+
+### A.3 Tableau des routes
 
 | Méthode | URL | Corps envoyé (JSON) | Code HTTP | Réponse (JSON) |
 |---|---|---|---|---|
-| GET | /api/sante | aucun | 200 | {"statut": "ok"} |
-| GET | /api/modele | aucun | 200 | {"algorithme": "Naive Bayes", "exactitude": 0.9874, "precision_spam": 0.9927, "rappel_spam": 0.9128, "f1_spam": 0.951, "nb_entrainement": 4459, "nb_test": 1115, "date_entrainement": "2026-11-11 19:17"} |
-| POST | /api/analyser | {"texte": "Congratulations! You won a free iPhone. Click here to claim"} | 200 | (votre réponse : spam, label, probabilite_spam) |
-| POST | /api/analyser (texte vide) | {"texte": " "} | (votre code) | (votre réponse) |
+| GET | `/api/sante` | aucun | 200 | `{"statut": "ok"}` |
+| GET | `/api/modele` | aucun | 200 | `{"algorithme": "Naive Bayes", "exactitude": 0.9874, "precision_spam": 0.9927, "rappel_spam": 0.9128, "f1_spam": 0.951, "nb_entrainement": 4459, "nb_test": 1115, "date_entrainement": "2026-11-11 19:17"}` |
+| POST | `/api/analyser` | `{"texte": "Congratulations! You won a free iPhone. Click here..."}` | 200 | `{"spam": true, "label": "spam", "probabilite_spam": 0.9942}` |
+| POST | `/api/analyser` (texte vide) | `{"texte": " "}` | 422 | `{"status": 422, "message": "Le texte doit contenir entre 1 et 1000 caractères."}` |
 
-- Interface Java qui décrit les appels : ApiService (package network)
-- Classe Java qui correspond à la réponse de /api/analyser : ReponseAnalyse (package model)
+### A.4 Fichiers du projet correspondant aux routes
 
+- L'interface Java qui décrit les appels HTTP est **`ApiService`** (package `network`) : elle déclare chaque route avec les annotations Retrofit (`@GET`, `@POST`).
+- La classe Java qui correspond à la réponse de `/api/analyser` est **`ReponseAnalyse`** (package `model`) : Gson y transforme le JSON reçu en objet Java.
 
-## Partie B
+---
 
-- Message d'erreur sans le / final dans BASE_URL :
-  `java.lang.IllegalArgumentException: baseUrl must end in /: https://spamguard.sikapal.org`
+## Partie B - Faire pointer l'app vers le serveur
 
-  L'application plante dès le lancement : `MainActivity.onCreate` crée l'`AnalyseViewModel`, qui crée l'`AnalyseRepository`, qui appelle `RetrofitClient.getApi()`. Retrofit vérifie alors l'URL de base et refuse celle qui ne se termine pas par `/`. J'ai corrigé en écrivant `"https://spamguard.sikapal.org/"`.
+### B.1 Ligne modifiée
+
+Dans `network/RetrofitClient.java` :
+
+```java
+private static final String BASE_URL = "https://spamguard.sikapal.org/";
+```
+
+### B.1 Message d'erreur sans le `/` final
+
+Avec `BASE_URL = "https://spamguard.sikapal.org"` (sans `/`), l'application plante au démarrage avec :
+
+```
+java.lang.IllegalArgumentException: baseUrl must end in /: https://spamguard.sikapal.org
+```
+
+Retrofit exige que l'URL de base se termine par `/` pour pouvoir y ajouter ensuite les chemins relatifs des routes (`api/sante`, `api/analyser`).
+
+### B.2 Éléments retirés
+
+- Fichier `res/xml/network_security_config.xml` supprimé (il n'autorisait que le HTTP en clair vers `10.0.2.2`).
+- Attribut `android:networkSecurityConfig` retiré de la balise `<application>` du Manifest.
+- Permission `INTERNET` conservée (indispensable pour tout accès réseau).
+
+---
+
+## Partie D - Comprendre les erreurs réseau
+
+`onFailure` affiche maintenant le nom de l'exception et son message, et écrit l'erreur dans le Logcat avec `Log.e("SpamGuard", ...)`.
+
+### Tableau des 5 situations
+
+| # | Situation provoquée | Méthode appelée | Message / exception obtenu (observé) | Explication en une phrase |
+|---|---|---|---|---|
+| 1 | Téléphone en mode avion | onFailure | `UnknownHostException: Unable to resolve host "spamguard.sikapal.org": No address associated with hostname` | Sans réseau, le nom du serveur ne peut pas être traduit en adresse IP. |
+| 2 | Faute de frappe dans le domaine (`sikapall`) | onFailure | `UnknownHostException: Unable to resolve host "spamguard.sikapall.org": No address associated with hostname` | Le DNS ne connaît pas ce nom de domaine : aucune connexion n'est tentée. |
+| 3 | URL en `http://` au lieu de `https://` | onFailure | `UnknownServiceException: CLEARTEXT communication to spamguard.sikapal.org not permitted by network security policy` | Android bloque par défaut le HTTP non chiffré, et la config réseau qui l'autorisait a été supprimée. |
+| 4 | Chemin erroné dans ApiService (`api/sant`) | onResponse | Code HTTP `404` (`Not Found`) | Le serveur répond, mais cette route n'existe pas. |
+| 5 | Texte composé uniquement d'espaces, sans vérification côté app | onResponse | Code HTTP `422` (`{"status": 422, "message": "Le texte doit contenir entre 1 et 1000 caractères."}`) | Le serveur retire les espaces, le texte devient vide et la validation échoue. |
