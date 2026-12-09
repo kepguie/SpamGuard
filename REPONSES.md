@@ -13,3 +13,11 @@ Réponse de /api/sante ouverte dans le navigateur (PC et téléphone) : {"statut
 
 - Interface Java qui décrit les appels : ApiService (package network)
 - Classe Java qui correspond à la réponse de /api/analyser : ReponseAnalyse (package model)
+
+
+## Partie B
+
+- Message d'erreur sans le / final dans BASE_URL :
+  `java.lang.IllegalArgumentException: baseUrl must end in /: https://spamguard.sikapal.org`
+
+  L'application plante dès le lancement : `MainActivity.onCreate` crée l'`AnalyseViewModel`, qui crée l'`AnalyseRepository`, qui appelle `RetrofitClient.getApi()`. Retrofit vérifie alors l'URL de base et refuse celle qui ne se termine pas par `/`. J'ai corrigé en écrivant `"https://spamguard.sikapal.org/"`.
