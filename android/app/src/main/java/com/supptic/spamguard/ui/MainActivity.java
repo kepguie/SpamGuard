@@ -1,7 +1,6 @@
 package com.supptic.spamguard.ui;
 
 import android.content.ClipData;
-import android.content.Intent;
 import android.content.ClipboardManager;
 import android.content.res.ColorStateList;
 import android.os.Bundle;
@@ -46,13 +45,8 @@ public class MainActivity extends AppCompatActivity {
 
         // Menu de la barre (entrées ajoutées aux étapes 5 et 6)
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setOnMenuItemClickListener(item -> {
-    if (item.getItemId() == R.id.action_historique) {
-        startActivity(new Intent(this, HistoriqueActivity.class));
-        return true;
-    }
-    return false;
-});
+        toolbar.setOnMenuItemClickListener(item -> false);
+
         // Bouton Coller
         findViewById(R.id.btnColler).setOnClickListener(v -> collerDepuisPressePapiers());
 
